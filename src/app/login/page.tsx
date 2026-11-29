@@ -92,35 +92,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Demo Quick Fill */}
-        <div className="mt-6 pt-5 border-t border-slate-100">
-          <p className="text-xs text-slate-500 text-center mb-3">
-            {t.auth.demoHint}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setEmail("user@vitacare.vn");
-                setPassword("123456");
-              }}
-              className="py-2 px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              {t.auth.fillUser}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail("admin@vitacare.vn");
-                setPassword("admin123");
-              }}
-              className="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 cursor-pointer"
-            >
-              {t.auth.fillAdmin}
-            </button>
-          </div>
-        </div>
-
         <p className="text-center text-sm text-slate-600 mt-6">
           {t.auth.noAccount}{" "}
           <Link

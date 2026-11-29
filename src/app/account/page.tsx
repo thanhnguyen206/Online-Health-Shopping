@@ -104,20 +104,6 @@ export default function AccountPage() {
                 <p className="text-xs text-slate-500">{user.email}</p>
               </div>
             </div>
-            <div className="border-t border-slate-100 pt-4 space-y-2 text-sm">
-              <div>
-                <span className="text-slate-500">{t.auth.phone}: </span>
-                <span className="font-medium text-slate-900">
-                  {user.phone || "—"}
-                </span>
-              </div>
-              <div>
-                <span className="text-slate-500">{t.auth.address}: </span>
-                <span className="font-medium text-slate-900">
-                  {user.address || "—"}
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 

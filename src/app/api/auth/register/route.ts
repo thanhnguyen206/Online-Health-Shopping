@@ -5,7 +5,7 @@ import { createSessionToken, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password, name, phone, address } = await req.json();
+    const { email, password, name } = await req.json();
     if (!email || !password || !name) {
       return NextResponse.json(
         { error: "Name, email, and password are required" },
@@ -31,8 +31,6 @@ export async function POST(req: NextRequest) {
         name: String(name).trim(),
         passwordHash,
         role: "USER",
-        phone: phone ? String(phone).trim() : null,
-        address: address ? String(address).trim() : null,
       },
     });
 
