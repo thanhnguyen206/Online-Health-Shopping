@@ -7,18 +7,21 @@ import { HeartPulse } from "lucide-react";
 import { useApp } from "@/components/Providers";
 
 export default function RegisterPage() {
-  const { t, setUser } = useApp();
+  const { t } = useApp();
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setEmailError("");
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
@@ -27,10 +30,14 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Registration failed");
+        if (res.status === 409) {
+          setEmailError(t.auth.emailTaken);
+        } else {
+          setError(data.error || "Registration failed");
+        }
       } else {
-        setUser(data.user);
-        router.push("/account");
+        setRegistered(true);
+        window.setTimeout(() => router.push("/login"), 1200);
       }
     } catch {
       setError("Network error");
@@ -75,9 +82,18 @@ export default function RegisterPage() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={Boolean(emailError)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError("");
+              }}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
             />
+            {emailError && (
+              <p role="alert" className="mt-1.5 text-xs font-medium text-rose-700">
+                {emailError}
+              </p>
+            )}
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5">
@@ -98,10 +114,18 @@ export default function RegisterPage() {
               {error}
             </div>
           )}
+          {registered && (
+            <div
+              aria-live="polite"
+              className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-medium"
+            >
+              {t.auth.registerSuccess}
+            </div>
+          )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || registered}
             className="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition cursor-pointer"
           >
             {t.auth.registerBtn}

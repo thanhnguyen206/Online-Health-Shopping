@@ -13,11 +13,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setLoginSuccess(false);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -26,10 +28,16 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Login failed");
+        setError(
+          res.status === 401 ? t.auth.invalidCredentials : data.error || "Login failed"
+        );
       } else {
         setUser(data.user);
-        router.push(data.user.role === "ADMIN" ? "/admin" : "/account");
+        setLoginSuccess(true);
+        window.setTimeout(
+          () => router.push(data.user.role === "ADMIN" ? "/admin" : "/"),
+          1200
+        );
       }
     } catch {
       setError("Network error");
@@ -76,16 +84,32 @@ export default function LoginPage() {
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"
             />
           </div>
+          <div className="text-right">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              {t.auth.forgotPassword}
+            </Link>
+          </div>
 
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-medium">
+            <div role="alert" className="p-3 rounded-xl bg-rose-50 text-rose-700 text-xs font-medium">
               {error}
+            </div>
+          )}
+          {loginSuccess && (
+            <div
+              aria-live="polite"
+              className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-medium"
+            >
+              {t.auth.loginSuccess}
             </div>
           )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || loginSuccess}
             className="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition cursor-pointer"
           >
             {t.auth.loginBtn}

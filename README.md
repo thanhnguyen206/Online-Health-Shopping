@@ -20,6 +20,30 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Password reset email
+
+Password recovery requires an SMTP account. Add these values to your local `.env`
+and keep real credentials out of source control:
+
+```env
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-user
+SMTP_PASSWORD=your-smtp-password
+SMTP_FROM="VitaCare <no-reply@example.com>"
+APP_URL=http://localhost:3000
+```
+
+`SMTP_SECURE` is optional; when omitted, port `465` uses TLS and other ports do
+not. After updating the Prisma schema, apply it to the database configured by
+`DATABASE_URL` and regenerate the Prisma client:
+
+```bash
+npx prisma db push
+npx prisma generate
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

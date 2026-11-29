@@ -27,9 +27,13 @@ export function CatalogClient({
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState("newest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const min = minPrice === "" ? null : Number(minPrice);
+    const max = maxPrice === "" ? null : Number(maxPrice);
     const list = initialProducts.filter((p) => {
       const matchCat =
         selectedCategory === "all" || p.category?.slug === selectedCategory;
@@ -38,7 +42,9 @@ export function CatalogClient({
         p.nameVi.toLowerCase().includes(q) ||
         p.nameEn.toLowerCase().includes(q) ||
         p.brand.toLowerCase().includes(q);
-      return matchCat && matchQuery;
+      const matchPrice =
+        (min === null || p.price >= min) && (max === null || p.price <= max);
+      return matchCat && matchQuery && matchPrice;
     });
 
     if (sortBy === "price_asc") {
@@ -51,7 +57,10 @@ export function CatalogClient({
       return [...list].sort((a, b) => b.rating - a.rating);
     }
     return list;
-  }, [initialProducts, query, selectedCategory, sortBy]);
+  }, [initialProducts, query, selectedCategory, sortBy, minPrice, maxPrice]);
+
+  const invalidPriceRange =
+    minPrice !== "" && maxPrice !== "" && Number(minPrice) > Number(maxPrice);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -101,6 +110,31 @@ export function CatalogClient({
             </select>
           </div>
 
+          <div className="flex items-center gap-2 text-sm text-slate-600">
+            <span className="whitespace-nowrap">{t.catalog.priceRange}</span>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              placeholder={t.catalog.minPrice}
+              aria-label={t.catalog.minPrice}
+              className="w-28 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:border-emerald-500"
+            />
+            <span>-</span>
+            <input
+              type="number"
+              min="0"
+              step="1000"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              placeholder={t.catalog.maxPrice}
+              aria-label={t.catalog.maxPrice}
+              className="w-28 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-700 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
@@ -113,6 +147,12 @@ export function CatalogClient({
           </select>
         </div>
       </div>
+
+      {invalidPriceRange && (
+        <p role="alert" className="text-xs font-medium text-rose-700 -mt-5 mb-6">
+          {t.catalog.invalidPriceRange}
+        </p>
+      )}
 
       {/* Category Pills */}
       <div className="flex flex-wrap gap-2 mb-6">
@@ -157,6 +197,9 @@ export function CatalogClient({
             onClick={() => {
               setQuery("");
               setSelectedCategory("all");
+              setMinPrice("");
+              setMaxPrice("");
+              setSortBy("newest");
             }}
             className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 cursor-pointer"
           >

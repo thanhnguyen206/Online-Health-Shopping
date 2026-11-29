@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { createSessionToken, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = await bcrypt.hash(String(password), 10);
-    const user = await prisma.user.create({
+    await prisma.user.create({
       data: {
         email: normalizedEmail,
         name: String(name).trim(),
@@ -34,30 +34,19 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    const token = createSessionToken({
-      userId: user.id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
+    return NextResponse.json({ message: "Registration successful" }, {
+      status: 201,
     });
-
-    const res = NextResponse.json(
-      {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          phone: user.phone,
-          address: user.address,
-        },
-      },
-      { status: 201 }
-    );
-
-    res.cookies.set(SESSION_COOKIE_OPTIONS.name, token, SESSION_COOKIE_OPTIONS);
-    return res;
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { error: "Email is already registered" },
+        { status: 409 }
+      );
+    }
     console.error("Register error:", error);
     return NextResponse.json({ error: "Registration failed" }, { status: 500 });
   }
