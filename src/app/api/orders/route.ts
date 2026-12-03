@@ -43,6 +43,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập hoặc đăng ký tài khoản để đặt hàng." },
+        { status: 401 }
+      );
+    }
     const body = await req.json();
     const {
       customerName,

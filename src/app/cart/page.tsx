@@ -7,8 +7,16 @@ import { useApp } from "@/components/Providers";
 import { formatPrice } from "@/lib/i18n";
 
 export default function CartPage() {
-  const { lang, t, cart, cartSubtotal, updateQuantity, removeFromCart } =
-    useApp();
+  const {
+    lang,
+    t,
+    user,
+    cart,
+    cartSubtotal,
+    updateQuantity,
+    removeFromCart,
+    openAuthPrompt,
+  } = useApp();
 
   const shippingFee = cartSubtotal >= 500000 || cartSubtotal === 0 ? 0 : 30000;
   const total = cartSubtotal + shippingFee;
@@ -119,6 +127,12 @@ export default function CartPage() {
               </div>
               <Link
                 href="/checkout"
+                onClick={(e) => {
+                  if (!user) {
+                    e.preventDefault();
+                    openAuthPrompt("checkout");
+                  }
+                }}
                 className="w-full py-3.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition inline-flex items-center justify-center gap-2"
               >
                 {t.cart.checkout}

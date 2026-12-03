@@ -295,7 +295,7 @@ export function HealthChatbot() {
 
   const handleQuickAdd = (p: RecommendedProduct) => {
     if (p.stock <= 0) return;
-    addToCart(
+    const added = addToCart(
       {
         id: p.id,
         slug: p.slug,
@@ -308,8 +308,10 @@ export function HealthChatbot() {
       },
       1
     );
-    setAddedProductId(p.id);
-    window.setTimeout(() => setAddedProductId(null), 1300);
+    if (added) {
+      setAddedProductId(p.id);
+      window.setTimeout(() => setAddedProductId(null), 1300);
+    }
   };
 
   const handleMinimize = () => {

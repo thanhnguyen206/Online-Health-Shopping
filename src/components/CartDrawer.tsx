@@ -10,12 +10,14 @@ export function CartDrawer() {
   const {
     lang,
     t,
+    user,
     cart,
     cartSubtotal,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
+    openAuthPrompt,
   } = useApp();
 
   if (!isCartOpen) return null;
@@ -172,7 +174,14 @@ export function CartDrawer() {
               </Link>
               <Link
                 href="/checkout"
-                onClick={() => setIsCartOpen(false)}
+                onClick={(e) => {
+                  if (!user) {
+                    e.preventDefault();
+                    openAuthPrompt("checkout");
+                    return;
+                  }
+                  setIsCartOpen(false);
+                }}
                 className="py-3 px-4 rounded-xl bg-emerald-600 text-white text-center text-sm font-semibold hover:bg-emerald-700 transition inline-flex items-center justify-center gap-1.5"
               >
                 {t.cart.checkout}

@@ -42,7 +42,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     if (product.stock <= 0) return;
-    addToCart(
+    const added = addToCart(
       {
         id: product.id,
         slug: product.slug,
@@ -55,8 +55,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       },
       1
     );
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1200);
+    if (added) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1200);
+    }
   };
 
   return (

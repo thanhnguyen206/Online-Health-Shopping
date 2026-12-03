@@ -2,12 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, CreditCard, Banknote, Building2 } from "lucide-react";
+import { CheckCircle2, CreditCard, Banknote, Building2, Lock } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { formatPrice } from "@/lib/i18n";
 
 export default function CheckoutPage() {
-  const { lang, t, user, cart, cartSubtotal, clearCart } = useApp();
+  const {
+    lang,
+    t,
+    user,
+    authChecked,
+    cart,
+    cartSubtotal,
+    clearCart,
+    openAuthPrompt,
+  } = useApp();
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [shippingAddress, setShippingAddress] = useState("");
@@ -18,11 +27,13 @@ export default function CheckoutPage() {
   const [orderNumber, setOrderNumber] = useState("");
 
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+    const id = window.setTimeout(() => {
       setCustomerName((prev) => prev || user.name || "");
       setCustomerPhone((prev) => prev || user.phone || "");
       setShippingAddress((prev) => prev || user.address || "");
-    }
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [user]);
 
   const shippingFee = cartSubtotal >= 500000 || cartSubtotal === 0 ? 0 : 30000;
@@ -30,6 +41,10 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      openAuthPrompt("checkout");
+      return;
+    }
     if (cart.length === 0) return;
     setSubmitting(true);
     setError("");
@@ -90,6 +105,42 @@ export default function CheckoutPage() {
               className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50"
             >
               {t.cart.continueShopping}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (authChecked && !user && !orderNumber) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16">
+        <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 text-center shadow-sm">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+            <Lock className="w-8 h-8" />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            {lang === "vi"
+              ? "Vui lòng đăng nhập để thanh toán"
+              : "Sign in required to checkout"}
+          </h1>
+          <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+            {lang === "vi"
+              ? "Bạn chưa có tài khoản hoặc chưa đăng nhập. Vui lòng đăng nhập hoặc đăng ký tài khoản VitaCare để tiến hành đặt hàng."
+              : "You are not signed in yet. Please sign in or create a VitaCare account to place your order."}
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 mt-6">
+            <Link
+              href="/login"
+              className="px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition"
+            >
+              {lang === "vi" ? "Đăng nhập" : "Sign In"}
+            </Link>
+            <Link
+              href="/register"
+              className="px-6 py-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm font-semibold hover:bg-emerald-100 transition"
+            >
+              {lang === "vi" ? "Đăng ký tài khoản" : "Register"}
             </Link>
           </div>
         </div>
