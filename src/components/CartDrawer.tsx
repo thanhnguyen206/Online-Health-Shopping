@@ -25,7 +25,7 @@ export function CartDrawer() {
   const progress = Math.min(100, (cartSubtotal / freeShippingThreshold) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+    <div className="fixed inset-0 z-[60] flex justify-end">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"

@@ -166,7 +166,7 @@ function FormattedMessage({ content }: { content: string }) {
 }
 
 export function HealthChatbot() {
-  const { lang, addToCart } = useApp();
+  const { lang, addToCart, isCartOpen } = useApp();
   const [open, setOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
@@ -330,8 +330,10 @@ export function HealthChatbot() {
     }
   };
 
+  if (isCartOpen) return null;
+
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40">
       {!open ? (
         <button
           type="button"
